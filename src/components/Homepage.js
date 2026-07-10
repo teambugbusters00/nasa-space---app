@@ -20,6 +20,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import AnalyticsIcon from '@mui/icons-material/Analytics';
 import ContactMailIcon from '@mui/icons-material/ContactMail';
+import SolarSystem from './SolarSystem';
 
 const Homepage = () => {
   const features = [
@@ -142,52 +143,36 @@ const Homepage = () => {
             </Grid>
             <Grid item xs={12} lg={6}>
               <motion.div
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8, delay: 0.2 }}
               >
+                <SolarSystem />
+                
+                {/* Stats Section below solar system */}
                 <Box sx={{
-                  position: 'relative',
-                  '&::before': {
-                    content: '""',
-                    position: 'absolute',
-                    top: '-20px',
-                    left: '-20px',
-                    right: '20px',
-                    bottom: '20px',
-                    background: 'linear-gradient(45deg, #30B4C2, #FFA500)',
-                    borderRadius: '20px',
-                    opacity: 0.1,
-                    zIndex: 0
-                  }
+                  mt: 3,
+                  background: 'rgba(22, 27, 34, 0.6)',
+                  backdropFilter: 'blur(10px)',
+                  borderRadius: '16px',
+                  p: 3,
+                  border: '1px solid rgba(48, 180, 194, 0.15)',
+                  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
                 }}>
-                  <Box sx={{
-                    position: 'relative',
-                    zIndex: 1,
-                    background: 'rgba(22, 27, 34, 0.9)',
-                    backdropFilter: 'blur(10px)',
-                    borderRadius: '16px',
-                    p: 4,
-                    border: '1px solid rgba(48, 180, 194, 0.2)'
-                  }}>
-                    <Typography variant="h6" gutterBottom sx={{ color: '#30B4C2' }}>
-                      Live Statistics
-                    </Typography>
-                    <Grid container spacing={2}>
-                      {stats.map((stat, index) => (
-                        <Grid item xs={6} key={index}>
-                          <Box sx={{ textAlign: 'center' }}>
-                            <Typography variant="h4" sx={{ color: '#FFA500', fontWeight: 'bold' }}>
-                              {stat.number}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                              {stat.label}
-                            </Typography>
-                          </Box>
-                        </Grid>
-                      ))}
-                    </Grid>
-                  </Box>
+                  <Grid container spacing={2}>
+                    {stats.map((stat, index) => (
+                      <Grid item xs={3} sm={3} key={index}>
+                        <Box sx={{ textAlign: 'center' }}>
+                          <Typography variant="h5" sx={{ color: '#FFA500', fontWeight: 'bold', fontSize: { xs: '1.1rem', sm: '1.4rem' } }}>
+                            {stat.number}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.7rem' }}>
+                            {stat.label}
+                          </Typography>
+                        </Box>
+                      </Grid>
+                    ))}
+                  </Grid>
                 </Box>
               </motion.div>
             </Grid>

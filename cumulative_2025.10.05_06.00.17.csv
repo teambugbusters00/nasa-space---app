@@ -2,8 +2,8 @@
 # Sun Oct  5 06:00:17 2025
 #
 # COLUMN kepid:          KepID
-# COLUMN kepoi_name:     KOI Name
-# COLUMN kepler_name:    Kepler Name
+# COLUMN kepoi_name: KOI Name
+# COLUMN kepler_name: Kepler Name
 # COLUMN koi_disposition: Exoplanet Archive Disposition
 # COLUMN koi_pdisposition: Disposition Using Kepler Data
 # COLUMN koi_score:      Disposition Score

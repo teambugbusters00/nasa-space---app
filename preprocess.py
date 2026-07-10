@@ -113,26 +113,53 @@ def main(master_table_csv, out_npz='dataset.npz', lc_folder=None, use_catalog_fe
     print("Saved:", out_npz, "X shape:", X.shape, "y shape:", y.shape)
 
 def extract_catalog_features(row):
-    """Extract relevant features from NASA catalog for ML model"""
-    features = []
+    """
+    Extract 18 engineered features from NASA KOI catalog.
+    v2: Added log-transforms for skewed values + derived physical ratios.
+    Feature count must match N_CATALOG_FEATURES in models.py.
+    """
+    def safe_get(key, default):
+        v = row.get(key, default)
+        return float(v) if not pd.isna(v) else float(default)
 
-    # Basic orbital parameters
-    features.append(row['koi_period'])  # Period
-    features.append(row['koi_time0bk'])  # Transit time
-    features.append(row.get('koi_impact', 0))  # Impact parameter
-    features.append(row.get('koi_duration', 0))  # Transit duration
-    features.append(row.get('koi_depth', 0))  # Transit depth
-    features.append(row.get('koi_prad', 1))  # Planet radius (Earth radii)
-    features.append(row.get('koi_teq', 300))  # Equilibrium temperature
-    features.append(row.get('koi_insol', 1))  # Insolation flux
-    features.append(row.get('koi_slogg', 4.5))  # Stellar surface gravity
-    features.append(row.get('koi_srad', 1))  # Stellar radius
-    features.append(row.get('koi_steff', 5500))  # Stellar effective temperature
-    features.append(row.get('koi_smass', 1))  # Stellar mass
-    features.append(row.get('koi_sage', 4.5))  # Stellar age
+    period   = max(safe_get('koi_period', 2.5), 1e-6)
+    impact   = safe_get('koi_impact', 0.0)
+    duration = max(safe_get('koi_duration', 3.0), 1e-6)
+    depth    = max(safe_get('koi_depth', 100.0), 1e-6)
+    prad     = max(safe_get('koi_prad', 1.0), 1e-6)
+    teq      = max(safe_get('koi_teq', 300.0), 1.0)
+    insol    = max(safe_get('koi_insol', 1.0), 1e-6)
+    slogg    = safe_get('koi_slogg', 4.5)
+    srad     = max(safe_get('koi_srad', 1.0), 1e-6)
+    steff    = max(safe_get('koi_steff', 5500.0), 1.0)
+    smass    = max(safe_get('koi_smass', 1.0), 1e-6)
+    sage     = max(safe_get('koi_sage', 4.5), 1e-6)
 
-    # Fill NaN values with defaults
-    features = [f if not pd.isna(f) else 0 for f in features]
+    features = [
+        # --- Raw orbital parameters (less skewed) ---
+        impact,                          # [0] impact parameter
+        slogg,                           # [1] stellar log g
+
+        # --- Log-transformed (skewed distributions) ---
+        np.log1p(period),                # [2] log(period)
+        np.log1p(duration),              # [3] log(duration)
+        np.log1p(depth),                 # [4] log(depth ppm)
+        np.log1p(prad),                  # [5] log(planet radius)
+        np.log1p(insol),                 # [6] log(insolation flux)
+        np.log1p(smass),                 # [7] log(stellar mass)
+        np.log1p(sage),                  # [8] log(stellar age)
+        np.log1p(srad),                  # [9] log(stellar radius)
+        np.log1p(teq),                   # [10] log(equilibrium temp)
+        np.log1p(steff),                 # [11] log(stellar eff temp)
+
+        # --- Derived physical ratios (most informative) ---
+        prad / srad,                     # [12] planet/star radius ratio (ror)
+        teq / steff,                     # [13] thermal ratio
+        duration / period,               # [14] transit duty cycle
+        np.log1p(depth) / np.log1p(prad), # [15] depth-radius consistency
+        np.log1p(insol) / np.log1p(teq), # [16] insolation-temperature ratio
+        smass / srad,                    # [17] stellar density proxy
+    ]
 
     return np.array(features, dtype=np.float32)
 
