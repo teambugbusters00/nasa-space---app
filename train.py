@@ -83,14 +83,14 @@ def main(args):
         # For catalog features, create simple dataset
         train_ds = CatalogDataset(X, y, train_idx)
         val_ds = CatalogDataset(X, y, val_idx)
-        train_loader = DataLoader(train_ds, batch_size=64, shuffle=True, num_workers=4)
-        val_loader = DataLoader(val_ds, batch_size=128, shuffle=False, num_workers=4)
+        train_loader = DataLoader(train_ds, batch_size=64, shuffle=True, num_workers=0)
+        val_loader = DataLoader(val_ds, batch_size=128, shuffle=False, num_workers=0)
         n_features = X.shape[1]
     else:
         train_ds = LC_Dataset(npz, indices=train_idx, augment=True)
         val_ds = LC_Dataset(npz, indices=val_idx, augment=False)
-        train_loader = DataLoader(train_ds, batch_size=64, shuffle=True, num_workers=4)
-        val_loader = DataLoader(val_ds, batch_size=128, shuffle=False, num_workers=4)
+        train_loader = DataLoader(train_ds, batch_size=64, shuffle=True, num_workers=0)
+        val_loader = DataLoader(val_ds, batch_size=128, shuffle=False, num_workers=0)
         n_features = 0
 
     model = FullModel(seq_len=X.shape[1], n_tab_features=n_features, catalog_only=catalog_only).to(device)
